@@ -83,13 +83,20 @@ public class LessonWidget extends AppWidgetProvider {
         int dim = (tx & 0xFFFFFF) | 0xB3000000;
         int r = p.getInt("radius", 1);
 
-        int[] FL = {R.layout.widget_f0, R.layout.widget_f1, R.layout.widget_f2, R.layout.widget_f3,
-            R.layout.widget_f4, R.layout.widget_f5, R.layout.widget_f6, R.layout.widget_f7};
+        int[] FL = {R.layout.widget_f0, R.layout.widget_f1, R.layout.widget_f2, R.layout.widget_f3, R.layout.widget_f4, R.layout.widget_f5, R.layout.widget_f6, R.layout.widget_f7, R.layout.widget_f8, R.layout.widget_f9, R.layout.widget_f10, R.layout.widget_f11, R.layout.widget_f12, R.layout.widget_f13, R.layout.widget_f14, R.layout.widget_f15, R.layout.widget_f16};
         int fi = p.getInt("font", 0);
         RemoteViews v = new RemoteViews(c.getPackageName(), FL[fi >= 0 && fi < FL.length ? fi : 0]);
         v.setImageViewResource(R.id.bg, r == 0 ? R.drawable.bg_s : r == 2 ? R.drawable.bg_l : R.drawable.bg_m);
         v.setInt(R.id.bg, "setColorFilter", bg | 0xFF000000);
         v.setInt(R.id.bg, "setImageAlpha", p.getInt("alpha", 255));
+        int tex = p.getInt("tex", 0);
+        int[] TD = {0, R.drawable.tex_dots, R.drawable.tex_grid, R.drawable.tex_lines, R.drawable.tex_grain};
+        if (tex > 0 && tex < TD.length) {
+            v.setViewVisibility(R.id.tex, View.VISIBLE);
+            v.setImageViewResource(R.id.tex, TD[tex]);
+            v.setInt(R.id.tex, "setColorFilter", tx | 0xFF000000);
+            v.setInt(R.id.tex, "setImageAlpha", p.getInt("texa", 45));
+        } else v.setViewVisibility(R.id.tex, View.GONE);
         v.setInt(R.id.sbg, "setColorFilter", tx | 0xFF000000);
         v.setInt(R.id.sbg, "setImageAlpha", 70);
         v.setViewVisibility(R.id.side, p.getBoolean("next", true) ? View.VISIBLE : View.GONE);

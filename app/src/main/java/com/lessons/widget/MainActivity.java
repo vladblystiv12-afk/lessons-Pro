@@ -19,8 +19,9 @@ public class MainActivity extends Activity {
     static final int BLK = 0xFF000000, WHT = 0xFFFFFFFF, RED = 0xFFFF2D2D, GRY = 0xFF8A8A8E, CARD = 0xFF151517, LN = 0xFF333336;
     SharedPreferences p; ScrollView sv; FrameLayout prev; LinearLayout list; int sel;
     ArrayList<EditText[]> rows = new ArrayList<>();
-    static final String[] FN = {"Mono", "Sans", "Narrow", "Light", "Serif", "Casual", "Script", "Type"};
+    static final String[] FN = {"Mono", "Sans", "Narrow", "Light", "Serif", "Casual", "Script", "Type", "Arsenal", "Geist", "P.Mono", "P.Serif", "JetBrains", "Jura", "Lora", "Poiret", "Tektur"};
     static final String[] FF = {"monospace", "sans-serif", "sans-serif-condensed", "sans-serif-light", "serif", "casual", "cursive", "serif-monospace"};
+    static final int[] FR = {R.font.arsenal_sc, R.font.geist_mono, R.font.ibm_plex_mono, R.font.ibm_plex_serif, R.font.jetbrains_mono, R.font.jura, R.font.lora, R.font.poiret_one, R.font.tektur};
 
     int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
 
@@ -86,6 +87,12 @@ public class MainActivity extends Activity {
         prev.addView(LessonWidget.build(this).apply(this, prev));
     }
 
+    Typeface font(int k) {
+        try {
+            return k < 8 ? Typeface.create(FF[k], Typeface.BOLD) : Typeface.create(getResources().getFont(FR[k - 8]), Typeface.BOLD);
+        } catch (Exception e) { return Typeface.DEFAULT_BOLD; }
+    }
+
     void preset(int bg, int tx, int ac, boolean auto) {
         p.edit().putInt("bg", bg).putInt("tx", tx).putInt("ac", ac).putBoolean("auto", auto).apply();
         build();
@@ -130,13 +137,30 @@ public class MainActivity extends Activity {
             rr.addView(chip(rn[k], p.getInt("radius", 1) == k, () -> { p.edit().putInt("radius", kk).apply(); build(); }), lp(dp(56), dp(38), 0, 6, 6));
         }
         r.addView(rr);
+        r.addView(tv("Текстура фону", 12, WHT, false), lp(-2, -2, 0, 14, 0));
+        LinearLayout xr = row();
+        String[] tn = {"Немає", "Крапки", "Сітка", "Лінії", "Зерно"};
+        for (int k = 0; k < 5; k++) {
+            final int kk = k;
+            xr.addView(chip(tn[k], p.getInt("tex", 0) == k, () -> { p.edit().putInt("tex", kk).apply(); build(); }), lp(0, dp(38), 1, 6, k < 4 ? 6 : 0));
+        }
+        r.addView(xr);
+        SeekBar ta = new SeekBar(this); ta.setMax(110); ta.setProgress(p.getInt("texa", 45) - 10);
+        ta.getProgressDrawable().setTint(WHT); ta.getThumb().setTint(RED);
+        ta.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar x, int v, boolean u) { if (u) { p.edit().putInt("texa", v + 10).apply(); refresh(); } }
+            public void onStartTrackingTouch(SeekBar x) {}
+            public void onStopTrackingTouch(SeekBar x) {}
+        });
+        r.addView(ta, lp(-1, -2, 0, 6, 0));
         r.addView(tv("Шрифт віджета", 12, WHT, false), lp(-2, -2, 0, 14, 0));
-        for (int g = 0; g < 2; g++) {
+        for (int g = 0; g * 4 < FN.length; g++) {
             LinearLayout fr = row();
             for (int k = g * 4; k < g * 4 + 4; k++) {
+                if (k >= FN.length) { fr.addView(new View(this), lp(0, dp(38), 1, 6, 0)); continue; }
                 final int kk = k;
                 TextView fc = chip(FN[k], p.getInt("font", 0) == k, () -> { p.edit().putInt("font", kk).apply(); build(); });
-                fc.setTypeface(Typeface.create(FF[k], Typeface.BOLD));
+                fc.setTypeface(font(k));
                 fr.addView(fc, lp(0, dp(38), 1, 6, k % 4 < 3 ? 6 : 0));
             }
             r.addView(fr);
