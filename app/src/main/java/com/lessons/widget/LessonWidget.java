@@ -83,7 +83,10 @@ public class LessonWidget extends AppWidgetProvider {
         int dim = (tx & 0xFFFFFF) | 0xB3000000;
         int r = p.getInt("radius", 1);
 
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
+        int[] FL = {R.layout.widget_f0, R.layout.widget_f1, R.layout.widget_f2, R.layout.widget_f3,
+            R.layout.widget_f4, R.layout.widget_f5, R.layout.widget_f6, R.layout.widget_f7};
+        int fi = p.getInt("font", 0);
+        RemoteViews v = new RemoteViews(c.getPackageName(), FL[fi >= 0 && fi < FL.length ? fi : 0]);
         v.setImageViewResource(R.id.bg, r == 0 ? R.drawable.bg_s : r == 2 ? R.drawable.bg_l : R.drawable.bg_m);
         v.setInt(R.id.bg, "setColorFilter", bg | 0xFF000000);
         v.setInt(R.id.bg, "setImageAlpha", p.getInt("alpha", 255));

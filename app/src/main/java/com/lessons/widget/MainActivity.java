@@ -19,6 +19,8 @@ public class MainActivity extends Activity {
     static final int BLK = 0xFF000000, WHT = 0xFFFFFFFF, RED = 0xFFFF2D2D, GRY = 0xFF8A8A8E, CARD = 0xFF151517, LN = 0xFF333336;
     SharedPreferences p; ScrollView sv; FrameLayout prev; LinearLayout list; int sel;
     ArrayList<EditText[]> rows = new ArrayList<>();
+    static final String[] FN = {"Mono", "Sans", "Narrow", "Light", "Serif", "Casual", "Script", "Type"};
+    static final String[] FF = {"monospace", "sans-serif", "sans-serif-condensed", "sans-serif-light", "serif", "casual", "cursive", "serif-monospace"};
 
     int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
 
@@ -128,6 +130,17 @@ public class MainActivity extends Activity {
             rr.addView(chip(rn[k], p.getInt("radius", 1) == k, () -> { p.edit().putInt("radius", kk).apply(); build(); }), lp(dp(56), dp(38), 0, 6, 6));
         }
         r.addView(rr);
+        r.addView(tv("Шрифт віджета", 12, WHT, false), lp(-2, -2, 0, 14, 0));
+        for (int g = 0; g < 2; g++) {
+            LinearLayout fr = row();
+            for (int k = g * 4; k < g * 4 + 4; k++) {
+                final int kk = k;
+                TextView fc = chip(FN[k], p.getInt("font", 0) == k, () -> { p.edit().putInt("font", kk).apply(); build(); });
+                fc.setTypeface(Typeface.create(FF[k], Typeface.BOLD));
+                fr.addView(fc, lp(0, dp(38), 1, 6, k % 4 < 3 ? 6 : 0));
+            }
+            r.addView(fr);
+        }
         r.addView(sw("Блок «Далі»", "next", true));
         r.addView(sw("Великі літери", "caps", true));
 
